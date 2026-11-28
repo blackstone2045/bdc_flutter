@@ -47,7 +47,7 @@ class LoginPage extends StatelessWidget {
 
               const SizedBox(height: 20),
               Obx(
-                    () => CheckboxListTile(
+                () => CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Remember Me'),
 
@@ -66,17 +66,20 @@ class LoginPage extends StatelessWidget {
                   onPressed: controller.isLoading.value
                       ? null
                       : () async {
-                    final success = await controller.login(
-                      email: controller.emailController.text.trim(),
-                      password: controller.passwordController.text,
-                    );
+                          final success = await controller.login(
+                            email: controller.emailController.text.trim(),
+                            password: controller.passwordController.text,
+                          );
 
-                    if (success) {
-                      TextInput.finishAutofillContext(shouldSave: true);
-
-                      Get.offAllNamed(AppRoutes.home);
-                    }
-                  },
+                          if (success &&
+                              controller.user.value!.role == 'admin') {
+                            TextInput.finishAutofillContext(shouldSave: true);
+                            Get.offAllNamed(AppRoutes.adminDashboard);
+                          } else {
+                            TextInput.finishAutofillContext(shouldSave: true);
+                            Get.offAllNamed(AppRoutes.userDashboard);
+                          }
+                        },
                   child: controller.isLoading.value
                       ? const CircularProgressIndicator()
                       : const Text('Login'),

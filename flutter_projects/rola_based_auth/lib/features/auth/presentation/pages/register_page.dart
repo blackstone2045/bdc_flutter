@@ -86,8 +86,10 @@ class RegisterPage extends StatelessWidget {
                               : '',
                         );
 
-                        if (success) {
-                          Get.offAllNamed(AppRoutes.home);
+                        if (success && controller.user.value!.role == 'admin') {
+                          Get.offAllNamed(AppRoutes.adminDashboard);
+                        } else {
+                          Get.offAllNamed(AppRoutes.userDashboard);
                         }
                         print(controller.errorMessage.value);
                       },
