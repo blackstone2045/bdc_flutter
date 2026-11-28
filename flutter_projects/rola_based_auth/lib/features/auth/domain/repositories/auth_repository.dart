@@ -6,7 +6,7 @@ abstract class AuthRepository {
     required String email,
     required String password,
     required String role,
-    required String roleKey,
+    required String adminKey,
   });
 
   Future<User> login({required String email, required String password});

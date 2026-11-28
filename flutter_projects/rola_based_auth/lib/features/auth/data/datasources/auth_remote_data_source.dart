@@ -14,7 +14,7 @@ class AuthRemoteDataSource {
     required String email,
     required String password,
     required String role,
-    String? roleKey,
+    String? adminKey,
   }) async {
     final response = await dio.post(
       ApiConstants.register,
@@ -23,7 +23,7 @@ class AuthRemoteDataSource {
         'email': email,
         'password': password,
         'role': role,
-        'roleKey': role == 'admin' ? 'admin' : '',
+        'adminKey': role == 'admin' ? 'admin' : '',
       },
     );
 

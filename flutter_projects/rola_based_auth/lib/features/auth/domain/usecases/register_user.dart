@@ -18,7 +18,7 @@ class RegisterUser {
       email: email,
       password: password,
       role: role,
-      roleKey: roleKey,
+      adminKey: roleKey,
     );
   }
 }

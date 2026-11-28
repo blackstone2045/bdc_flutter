@@ -1,7 +1,6 @@
+import '../../../../core/storage/token_storage.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
-
-import '../../../../core/storage/token_storage.dart';
 import '../datasources/auth_remote_data_source.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -19,15 +18,14 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     required String role,
-    String? roleKey,
+    required String adminKey,
   }) async {
     final response = await remoteDataSource.register(
       name: name,
       email: email,
       password: password,
       role: role,
-      roleKey: role == 'admin'? 'admin':'',
-
+      adminKey: adminKey,
     );
 
     await tokenStorage.saveToken(response.accessToken);
@@ -36,10 +34,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<User> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<User> login({required String email, required String password}) async {
     final response = await remoteDataSource.login(
       email: email,
       password: password,
