@@ -3,7 +3,7 @@ class User {
   final String name;
   final String email;
   final String role;
-  final String? adminKey;
+
   final DateTime? createdAt;
 
   const User({
@@ -11,9 +11,6 @@ class User {
     required this.name,
     required this.email,
     this.createdAt,
-  required this.role,
-    this.adminKey
-  }
-
-  );
+    required this.role,
+  });
 }

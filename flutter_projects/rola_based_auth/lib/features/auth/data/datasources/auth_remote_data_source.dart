@@ -14,7 +14,7 @@ class AuthRemoteDataSource {
     required String email,
     required String password,
     required String role,
-     String? roleKey,
+    String? roleKey,
   }) async {
     final response = await dio.post(
       ApiConstants.register,
@@ -22,14 +22,12 @@ class AuthRemoteDataSource {
         'name': name,
         'email': email,
         'password': password,
-        role:role,
-        roleKey: role == 'admin'? 'admin':'',
+        'role': role,
+        'roleKey': role == 'admin' ? 'admin' : '',
       },
     );
 
-    return AuthResponseModel.fromJson(
-      response.data['data'],
-    );
+    return AuthResponseModel.fromJson(response.data['data']);
   }
 
   Future<AuthResponseModel> login({
@@ -38,24 +36,15 @@ class AuthRemoteDataSource {
   }) async {
     final response = await dio.post(
       ApiConstants.login,
-      data: {
-        'email': email,
-        'password': password,
-      },
+      data: {'email': email, 'password': password},
     );
 
-    return AuthResponseModel.fromJson(
-      response.data['data'],
-    );
+    return AuthResponseModel.fromJson(response.data['data']);
   }
 
   Future<UserModel> getCurrentUser() async {
-    final response = await dio.get(
-      ApiConstants.me,
-    );
+    final response = await dio.get(ApiConstants.me);
 
-    return UserModel.fromJson(
-      response.data['data'],
-    );
+    return UserModel.fromJson(response.data['data']);
   }
 }

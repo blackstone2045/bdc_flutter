@@ -50,20 +50,18 @@ class AuthController extends GetxController {
     required String name,
     required String email,
     required String password,
-    required String role
+    required String role,
   }) async {
     try {
       isLoading.value = true;
       errorMessage.value = '';
 
       final result = await registerUser(
-
         name: name,
         email: email,
         password: password,
-
-        role: selectedUser.value ,
-        roleKey: selectedUser.value=='admin'?'admin':'',
+        role: selectedUser.value.toString(),
+        roleKey: selectedUser.value == 'admin' ? 'admin' : '',
       );
 
       user.value = result;
