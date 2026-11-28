@@ -51,6 +51,7 @@ class AuthController extends GetxController {
     required String email,
     required String password,
     required String role,
+    required String roleKey,
   }) async {
     try {
       isLoading.value = true;
@@ -60,8 +61,8 @@ class AuthController extends GetxController {
         name: name,
         email: email,
         password: password,
-        role: selectedUser.value.toString(),
-        roleKey: selectedUser.value == 'admin' ? 'admin' : '',
+        role: role,
+        roleKey: roleKey,
       );
 
       user.value = result;

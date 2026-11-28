@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/auth_controller.dart';
 import '../../../../app/routes/app_routes.dart';
+import '../controllers/auth_controller.dart';
 
 class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key});
@@ -16,9 +16,7 @@ class RegisterPage extends StatelessWidget {
     final passwordController = TextEditingController();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Register'),
-      ),
+      appBar: AppBar(title: const Text('Register')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -55,39 +53,44 @@ class RegisterPage extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
-            Obx(() => DropdownButton<String>(
-              value:controller.selectedUser.value,
-              items:controller.roles.map((String role) {
-                return DropdownMenuItem<String>(
-                  value: role,
-                  child: Text(role),
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  controller.selectedUser.value = newValue;
-                }
-              },
-            )),
+            Obx(
+              () => DropdownButton<String>(
+                value: controller.selectedUser.value,
+                items: controller.roles.map((String role) {
+                  return DropdownMenuItem<String>(
+                    value: role,
+                    child: Text(role),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    controller.selectedUser.value = newValue;
+                    print(controller.selectedUser.value);
+                  }
+                },
+              ),
+            ),
             const SizedBox(height: 12),
             Obx(() {
               return ElevatedButton(
                 onPressed: controller.isLoading.value
                     ? null
                     : () async {
-                  final success = await controller.register(
+                        final success = await controller.register(
+                          name: nameController.text.trim(),
+                          email: emailController.text.trim(),
+                          password: passwordController.text,
+                          role: controller.selectedUser.value.toLowerCase(),
+                          roleKey: controller.selectedUser.value == 'admin'
+                              ? 'admin'
+                              : '',
+                        );
 
-                    name: nameController.text.trim(),
-                    email: emailController.text.trim(),
-                    password: passwordController.text,
-                    role: controller.selectedUser.value,
-
-                  );
-
-                  if (success) {
-                    Get.offAllNamed(AppRoutes.home);
-                  }
-                },
+                        if (success) {
+                          Get.offAllNamed(AppRoutes.home);
+                        }
+                        print(controller.errorMessage.value);
+                      },
                 child: controller.isLoading.value
                     ? const CircularProgressIndicator()
                     : const Text('Register'),

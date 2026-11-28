@@ -11,14 +11,14 @@ class RegisterUser {
     required String email,
     required String password,
     required String role,
-    String? roleKey,
+    required String roleKey,
   }) {
     return repository.register(
       name: name,
       email: email,
-      password: role,
+      password: password,
       role: role,
-        roleKey:roleKey??'',
+      roleKey: roleKey,
     );
   }
 }
