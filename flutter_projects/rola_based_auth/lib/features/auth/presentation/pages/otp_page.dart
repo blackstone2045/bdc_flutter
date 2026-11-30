@@ -9,19 +9,18 @@ class OtpPage extends GetView<AuthController> {
   const OtpPage({super.key});
 
   Future<void> verifyOtp() async {
-    if (controller.isVerifyingOtp.value) return;
-
-    final otp = controller.otpController.text.trim();
-
-    if (otp.length != 6) {
-      controller.errorMessage.value = 'Please enter 6 digit OTP.';
-      return;
-    }
-
-    final success = await controller.verifyOtp(otp);
+    final success = await controller.verifyOtp(
+      controller.otpController.text.trim(),
+    );
 
     if (success) {
-      Get.offAllNamed(AppRoutes.home);
+      final role = controller.user.value?.role;
+
+      if (role == 'admin') {
+        Get.offAllNamed(AppRoutes.adminDashboard);
+      } else {
+        Get.offAllNamed(AppRoutes.userDashboard);
+      }
     }
   }
 
@@ -30,122 +29,81 @@ class OtpPage extends GetView<AuthController> {
     final defaultPinTheme = PinTheme(
       width: 48,
       height: 55,
-      textStyle: const TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.bold,
-        color: Colors.black,
-      ),
+      textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
       decoration: BoxDecoration(
-        color: Colors.white,
         border: Border.all(color: Colors.grey),
-        borderRadius: BorderRadius.circular(10),
-      ),
-    );
-
-    final focusedPinTheme = defaultPinTheme.copyWith(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary,
-          width: 2,
-        ),
         borderRadius: BorderRadius.circular(10),
       ),
     );
 
     return Scaffold(
       appBar: AppBar(title: const Text('OTP Verification')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight:
-                MediaQuery.of(context).size.height -
-                MediaQuery.of(context).padding.vertical -
-                kToolbarHeight -
-                40,
-          ),
-          child: IntrinsicHeight(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.mark_email_read_outlined,
-                  size: 75,
-                  color: Colors.blue,
-                ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const SizedBox(height: 60),
 
-                const SizedBox(height: 20),
+              const Icon(
+                Icons.mark_email_read_outlined,
+                size: 75,
+                color: Colors.blue,
+              ),
 
-                const Text(
-                  'OTP Verification',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
+              const SizedBox(height: 25),
 
-                const SizedBox(height: 10),
+              const Text(
+                'OTP Verification',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
 
-                const Text(
-                  'Enter the 6-digit OTP to verify your account.',
-                  textAlign: TextAlign.center,
-                ),
+              const SizedBox(height: 12),
 
-                const SizedBox(height: 35),
+              const Text(
+                'Enter your 6-digit verification code.',
+                textAlign: TextAlign.center,
+              ),
 
-                Pinput(
-                  length: 6,
-                  controller: controller.otpController,
-                  defaultPinTheme: defaultPinTheme,
-                  focusedPinTheme: focusedPinTheme,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  autofocus: true,
-                  onChanged: (_) {
-                    controller.errorMessage.value = '';
-                  },
-                  onCompleted: (_) {
-                    verifyOtp();
-                  },
-                ),
+              const SizedBox(height: 35),
 
-                const SizedBox(height: 25),
+              Pinput(
+                length: 6,
+                controller: controller.otpController,
+                defaultPinTheme: defaultPinTheme,
+                keyboardType: TextInputType.number,
+                onCompleted: (_) => verifyOtp(),
+              ),
 
-                Obx(() {
-                  if (controller.isVerifyingOtp.value) {
-                    return const CircularProgressIndicator();
-                  }
+              const SizedBox(height: 25),
 
+              Obx(() {
+                if (controller.errorMessage.value.isEmpty) {
                   return const SizedBox.shrink();
-                }),
+                }
 
-                const SizedBox(height: 15),
+                return Text(
+                  controller.errorMessage.value,
+                  style: const TextStyle(color: Colors.red),
+                );
+              }),
 
-                Obx(() {
-                  if (controller.errorMessage.value.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
+              const SizedBox(height: 20),
 
-                  return Text(
-                    controller.errorMessage.value,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.red),
-                  );
-                }),
-
-                const SizedBox(height: 20),
-
-                SizedBox(
+              Obx(
+                () => SizedBox(
                   width: double.infinity,
-                  child: Obx(
-                    () => ElevatedButton(
-                      onPressed: controller.isVerifyingOtp.value
-                          ? null
-                          : verifyOtp,
-                      child: const Text('Verify OTP'),
-                    ),
+                  child: ElevatedButton(
+                    onPressed: controller.isVerifyingOtp.value
+                        ? null
+                        : verifyOtp,
+                    child: controller.isVerifyingOtp.value
+                        ? const CircularProgressIndicator()
+                        : const Text('Verify OTP'),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

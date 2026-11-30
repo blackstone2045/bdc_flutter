@@ -5,13 +5,30 @@ import 'package:get/get.dart';
 import '../../../../app/routes/app_routes.dart';
 import '../controllers/auth_controller.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends GetView<AuthController> {
   const LoginPage({super.key});
+
+  Future<void> handleLogin() async {
+    final success = await controller.login(
+      email: controller.emailController.text.trim(),
+      password: controller.passwordController.text,
+    );
+
+    if (!success) return;
+
+    TextInput.finishAutofillContext(shouldSave: true);
+
+    final role = controller.user.value?.role;
+
+    if (role == 'admin') {
+      Get.offAllNamed(AppRoutes.adminDashboard);
+    } else if (role == 'user') {
+      Get.offAllNamed(AppRoutes.userDashboard);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<AuthController>();
-
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),
       body: Padding(
@@ -46,13 +63,12 @@ class LoginPage extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
+
               Obx(
                 () => CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Remember Me'),
-
                   value: controller.rememberMe.value,
-
                   onChanged: (value) {
                     controller.rememberMe.value = value ?? false;
                   },
@@ -61,32 +77,19 @@ class LoginPage extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              Obx(() {
-                return ElevatedButton(
-                  onPressed: controller.isLoading.value
-                      ? null
-                      : () async {
-                          final success = await controller.login(
-                            email: controller.emailController.text.trim(),
-                            password: controller.passwordController.text,
-                          );
+              Obx(
+                () => SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: controller.isLoading.value ? null : handleLogin,
+                    child: controller.isLoading.value
+                        ? const CircularProgressIndicator()
+                        : const Text('Login'),
+                  ),
+                ),
+              ),
 
-                          if (success &&
-                              controller.user.value!.role == 'admin') {
-                            TextInput.finishAutofillContext(shouldSave: true);
-                            Get.offAllNamed(AppRoutes.adminDashboard);
-                          }
-                          if (success &&
-                              controller.user.value!.role == 'user') {
-                            TextInput.finishAutofillContext(shouldSave: true);
-                            Get.offAllNamed(AppRoutes.userDashboard);
-                          }
-                        },
-                  child: controller.isLoading.value
-                      ? const CircularProgressIndicator()
-                      : const Text('Login'),
-                );
-              }),
+              const SizedBox(height: 12),
 
               Obx(() {
                 if (controller.errorMessage.value.isEmpty) {

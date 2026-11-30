@@ -26,6 +26,7 @@ class AuthController extends GetxController {
 
   // TEXT CONTROLLERS
 
+  final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -187,6 +188,8 @@ class AuthController extends GetxController {
       errorMessage.value = e.toString();
       return false;
     } finally {
+      emailController.clear();
+      passwordController.clear();
       isLoading.value = false;
     }
   }
@@ -217,6 +220,8 @@ class AuthController extends GetxController {
       errorMessage.value = e.toString();
       return false;
     } finally {
+      emailController.clear();
+      passwordController.clear();
       isLoading.value = false;
     }
   }
@@ -287,9 +292,7 @@ class AuthController extends GetxController {
     }
   }
 
-  // ============================================================
   // DISPOSE
-  // ============================================================
 
   @override
   void onClose() {
