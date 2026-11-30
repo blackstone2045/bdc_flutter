@@ -81,7 +81,7 @@ class RegisterPage extends StatelessWidget {
                           email: emailController.text.trim(),
                           password: passwordController.text,
                           role: controller.selectedUser.value.toLowerCase(),
-                          roleKey: controller.selectedUser.value == 'admin'
+                          adminKey: controller.selectedUser.value == 'admin'
                               ? 'admin'
                               : '',
                         );

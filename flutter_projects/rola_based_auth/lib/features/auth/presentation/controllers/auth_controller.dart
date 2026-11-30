@@ -42,7 +42,7 @@ class AuthController extends GetxController {
     super.onInit();
 
     loadSavedCredentials();
-    checkAuthentication();
+    checkRememberMeInit();
   }
 
   // Register
@@ -51,7 +51,7 @@ class AuthController extends GetxController {
     required String email,
     required String password,
     required String role,
-    required String roleKey,
+    required String adminKey,
   }) async {
     try {
       isLoading.value = true;
@@ -62,7 +62,7 @@ class AuthController extends GetxController {
         email: email,
         password: password,
         role: role,
-        roleKey: roleKey,
+        adminKey: adminKey,
       );
 
       user.value = result;
@@ -70,7 +70,7 @@ class AuthController extends GetxController {
 
       return true;
     } catch (e) {
-      errorMessage.value = _getErrorMessage(e);
+      errorMessage.value = e.toString();
       return false;
     } finally {
       isLoading.value = false;
@@ -90,13 +90,15 @@ class AuthController extends GetxController {
       // Remember Email
       if (rememberMe.value) {
         await tokenStorage.saveEmail(email.trim());
+        await tokenStorage.savePassword(password.trim());
       } else {
         await tokenStorage.clearEmail();
+        await tokenStorage.clearPassword();
       }
 
       return true;
     } catch (e) {
-      errorMessage.value = _getErrorMessage(e);
+      errorMessage.value = e.toString();
       return false;
     } finally {
       isLoading.value = false;
@@ -125,14 +127,14 @@ class AuthController extends GetxController {
   }
 
   // Check authentication on app startup
-  Future<void> checkAuthentication() async {
-    if (!tokenStorage.hasToken) {
-      isAuthenticated.value = false;
-      user.value = null;
-      return;
+  Future<void> checkRememberMeInit() async {
+    if (tokenStorage.hasEmail && tokenStorage.hasPassword) {
+      emailController.text = tokenStorage.getEmail() ?? '';
+      passwordController.text = tokenStorage.getPassword() ?? '';
     }
-
-    await fetchCurrentUser();
+    if (tokenStorage.hasToken) {
+      await fetchCurrentUser();
+    }
   }
 
   // Logout
@@ -147,7 +149,7 @@ class AuthController extends GetxController {
 
       Get.offAllNamed('/login');
     } catch (e) {
-      errorMessage.value = _getErrorMessage(e);
+      errorMessage.value = e.toString();
     } finally {
       isLoading.value = false;
     }
@@ -155,14 +157,9 @@ class AuthController extends GetxController {
 
   void loadSavedCredentials() {
     savedEmail.value = tokenStorage.getEmail() ?? '';
+    passwordController.text = tokenStorage.getPassword() ?? '';
 
     rememberMe.value = savedEmail.value.isNotEmpty;
-  }
-
-  String _getErrorMessage(Object error) {
-    final message = error.toString();
-
-    return message.replaceFirst('Exception: ', '');
   }
 
   @override

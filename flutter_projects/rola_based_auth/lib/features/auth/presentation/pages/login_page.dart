@@ -75,7 +75,9 @@ class LoginPage extends StatelessWidget {
                               controller.user.value!.role == 'admin') {
                             TextInput.finishAutofillContext(shouldSave: true);
                             Get.offAllNamed(AppRoutes.adminDashboard);
-                          } else {
+                          }
+                          if (success &&
+                              controller.user.value!.role == 'user') {
                             TextInput.finishAutofillContext(shouldSave: true);
                             Get.offAllNamed(AppRoutes.userDashboard);
                           }
