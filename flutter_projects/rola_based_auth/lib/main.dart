@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -29,7 +28,11 @@ class MyApp extends StatelessWidget {
 
       initialRoute: AppRoutes.login,
       getPages: AppPages.pages,
-      home: const AuthGate(),
+
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+      ),
     );
   }
 }
@@ -39,17 +42,20 @@ class AuthGate extends GetView<AuthController> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      if (controller.isLoading.value) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
+    return Scaffold(
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-      if (controller.isAuthenticated.value) {
-        return GetRouterOutlet(initialRoute: AppRoutes.home);
-      }
+        if (controller.isAuthenticated.value) {
+          return GetRouterOutlet(initialRoute: AppRoutes.home);
+        }
 
-      return GetRouterOutlet(initialRoute: AppRoutes.login);
-    });
+        return GetRouterOutlet(initialRoute: AppRoutes.login);
+      }),
+    );
   }
 }
-

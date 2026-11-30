@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
+import '../../../../app/routes/app_routes.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/usecases/get_current_user.dart';
@@ -23,20 +24,46 @@ class AuthController extends GetxController {
     required this.tokenStorage,
   });
 
+  // TEXT CONTROLLERS
+
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+
   final emailFocus = FocusNode();
   final passwordFocus = FocusNode();
+
+  // OTP Controller
+  final otpController = TextEditingController();
+
+  // REACTIVE VARIABLES
 
   final Rxn<User> user = Rxn<User>();
 
   final isLoading = false.obs;
   final isAuthenticated = false.obs;
   final errorMessage = ''.obs;
+
+  // Remember Me
   final rememberMe = false.obs;
   final savedEmail = ''.obs;
+
+  // Roles
   final List<String> roles = ['user', 'admin'];
   late final RxString selectedUser = roles.first.obs;
+
+  // OTP Loading
+  final isVerifyingOtp = false.obs;
+
+  // TEMPORARY REGISTRATION DATA
+
+  String? pendingName;
+  String? pendingEmail;
+  String? pendingPassword;
+  String? pendingRole;
+  String? pendingAdminKey;
+
+  // INITIALIZATION
+
   @override
   void onInit() {
     super.onInit();
@@ -45,7 +72,94 @@ class AuthController extends GetxController {
     checkRememberMeInit();
   }
 
-  // Register
+  // START REGISTRATION
+
+  void startRegistration({
+    required String name,
+    required String email,
+    required String password,
+    required String role,
+    required String adminKey,
+  }) {
+    errorMessage.value = '';
+
+    if (name.trim().isEmpty || email.trim().isEmpty || password.isEmpty) {
+      errorMessage.value = 'Please fill in all fields.';
+      return;
+    }
+
+    // Store registration data temporarily
+    pendingName = name.trim();
+    pendingEmail = email.trim();
+    pendingPassword = password;
+    pendingRole = role.toLowerCase();
+    pendingAdminKey = adminKey;
+
+    otpController.clear();
+
+    // Navigate to OTP page
+    Get.toNamed(AppRoutes.otp);
+  }
+
+  // VERIFY OTP
+
+  Future<bool> verifyOtp(String otp) async {
+    if (isVerifyingOtp.value) return false;
+
+    errorMessage.value = '';
+
+    // Demo OTP
+    if (otp != '764764') {
+      errorMessage.value = 'Invalid OTP. Please try again.';
+
+      return false;
+    }
+
+    // Check registration data
+    if (pendingName == null ||
+        pendingEmail == null ||
+        pendingPassword == null ||
+        pendingRole == null) {
+      errorMessage.value = 'Registration session expired.';
+      return false;
+    }
+
+    try {
+      isVerifyingOtp.value = true;
+
+      final success = await register(
+        name: pendingName!,
+        email: pendingEmail!,
+        password: pendingPassword!,
+        role: pendingRole!,
+        adminKey: pendingAdminKey ?? '',
+      );
+
+      if (!success) return false;
+
+      // Clear temporary registration data
+      _clearPendingRegistration();
+
+      otpController.clear();
+
+      return true;
+    } finally {
+      isVerifyingOtp.value = false;
+    }
+  }
+
+  // CLEAR PENDING REGISTRATION
+
+  void _clearPendingRegistration() {
+    pendingName = null;
+    pendingEmail = null;
+    pendingPassword = null;
+    pendingRole = null;
+    pendingAdminKey = null;
+  }
+
+  // REGISTER
+
   Future<bool> register({
     required String name,
     required String email,
@@ -77,7 +191,8 @@ class AuthController extends GetxController {
     }
   }
 
-  // Login
+  // LOGIN
+
   Future<bool> login({required String email, required String password}) async {
     try {
       isLoading.value = true;
@@ -87,7 +202,8 @@ class AuthController extends GetxController {
 
       user.value = result;
       isAuthenticated.value = true;
-      // Remember Email
+
+      // Remember Email & Password
       if (rememberMe.value) {
         await tokenStorage.saveEmail(email.trim());
         await tokenStorage.savePassword(password.trim());
@@ -105,7 +221,32 @@ class AuthController extends GetxController {
     }
   }
 
-  // Get current user
+  // LOAD SAVED CREDENTIALS
+
+  void loadSavedCredentials() {
+    savedEmail.value = tokenStorage.getEmail() ?? '';
+
+    emailController.text = savedEmail.value;
+    passwordController.text = tokenStorage.getPassword() ?? '';
+
+    rememberMe.value = savedEmail.value.isNotEmpty;
+  }
+
+  // CHECK REMEMBER ME / AUTHENTICATION
+
+  Future<void> checkRememberMeInit() async {
+    if (tokenStorage.hasEmail && tokenStorage.hasPassword) {
+      emailController.text = tokenStorage.getEmail() ?? '';
+      passwordController.text = tokenStorage.getPassword() ?? '';
+    }
+
+    if (tokenStorage.hasToken) {
+      await fetchCurrentUser();
+    }
+  }
+
+  // GET CURRENT USER
+
   Future<void> fetchCurrentUser() async {
     try {
       isLoading.value = true;
@@ -119,35 +260,26 @@ class AuthController extends GetxController {
       user.value = null;
       isAuthenticated.value = false;
 
-      // An invalid or expired token cannot be used.
+      // Clear invalid token
       await tokenStorage.clearToken();
     } finally {
       isLoading.value = false;
     }
   }
 
-  // Check authentication on app startup
-  Future<void> checkRememberMeInit() async {
-    if (tokenStorage.hasEmail && tokenStorage.hasPassword) {
-      emailController.text = tokenStorage.getEmail() ?? '';
-      passwordController.text = tokenStorage.getPassword() ?? '';
-    }
-    if (tokenStorage.hasToken) {
-      await fetchCurrentUser();
-    }
-  }
+  // LOGOUT
 
-  // Logout
   Future<void> logout() async {
     try {
       isLoading.value = true;
+      errorMessage.value = '';
 
       await logoutUser();
 
       user.value = null;
       isAuthenticated.value = false;
 
-      Get.offAllNamed('/login');
+      Get.offAllNamed(AppRoutes.login);
     } catch (e) {
       errorMessage.value = e.toString();
     } finally {
@@ -155,12 +287,9 @@ class AuthController extends GetxController {
     }
   }
 
-  void loadSavedCredentials() {
-    savedEmail.value = tokenStorage.getEmail() ?? '';
-    passwordController.text = tokenStorage.getPassword() ?? '';
-
-    rememberMe.value = savedEmail.value.isNotEmpty;
-  }
+  // ============================================================
+  // DISPOSE
+  // ============================================================
 
   @override
   void onClose() {
@@ -169,6 +298,8 @@ class AuthController extends GetxController {
 
     emailFocus.dispose();
     passwordFocus.dispose();
+
+    otpController.dispose();
 
     super.onClose();
   }
