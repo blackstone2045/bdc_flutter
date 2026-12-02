@@ -2,6 +2,7 @@ import 'package:authentication/features/auth/presentation/pages/change_password_
 import 'package:get/get.dart';
 
 import '../../features/admin_dashboard/presentation/pages/admin_dashboard_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
@@ -31,6 +32,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.changePassword,
       page: () => const ChangePasswordPage(),
+    ),
+    GetPage(
+      name: AppRoutes.forgotPassword,
+      page: () => const ForgotPasswordPage(),
     ),
   ];
 }

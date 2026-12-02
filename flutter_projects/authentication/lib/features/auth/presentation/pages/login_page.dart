@@ -74,7 +74,6 @@ class LoginPage extends GetView<AuthController> {
               //     },
               //   ),
               // ),
-
               const SizedBox(height: 16),
 
               Obx(() {
@@ -82,17 +81,16 @@ class LoginPage extends GetView<AuthController> {
                   onPressed: controller.isLoading.value
                       ? null
                       : () async {
-                    await controller.login(
-                      email: controller.emailController.text.trim(),
-                      password:  controller.passwordController.text,
-                    );
-                  },
+                          await controller.login(
+                            email: controller.emailController.text.trim(),
+                            password: controller.passwordController.text,
+                          );
+                        },
                   child: controller.isLoading.value
                       ? const CircularProgressIndicator()
                       : const Text('Login'),
                 );
               }),
-
 
               const SizedBox(height: 12),
 
@@ -112,6 +110,12 @@ class LoginPage extends GetView<AuthController> {
                   Get.toNamed(AppRoutes.register);
                 },
                 child: const Text('Create an account'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Get.toNamed(AppRoutes.forgotPassword);
+                },
+                child: const Text('Forgot Password?'),
               ),
             ],
           ),
