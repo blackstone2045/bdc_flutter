@@ -1,17 +1,33 @@
 import '../../domain/entities/auth_tokens.dart';
 
-class AuthTokensModel extends AuthTokens {
+/// Data model for `data: { accessToken, refreshToken }` token rotation responses.
+class AuthTokensModel {
   const AuthTokensModel({
-    required super.accessToken,
-    required super.refreshToken,
+    required this.accessToken,
+    required this.refreshToken,
   });
 
-  factory AuthTokensModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  final String accessToken;
+  final String refreshToken;
+
+  factory AuthTokensModel.fromJson(Map<String, dynamic> json) {
     return AuthTokensModel(
-      accessToken: json['accessToken'],
-      refreshToken: json['refreshToken'],
+      accessToken: json['accessToken'] as String? ?? '',
+      refreshToken: json['refreshToken'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'accessToken': accessToken,
+      'refreshToken': refreshToken,
+    };
+  }
+
+  AuthTokens toEntity() {
+    return AuthTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
     );
   }
 }

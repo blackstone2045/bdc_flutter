@@ -1,27 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'app/bindings/initial_binding.dart';
-import 'app/routes/app_pages.dart';
-import 'app/routes/app_routes.dart';
+import 'core/bindings/initial_binding.dart';
+import 'core/storage/token_storage.dart';
+import 'core/theme/app_theme.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const MyApp());
+  final tokenStorage = SecureTokenStorage();
+  await tokenStorage.hydrate();
+
+  runApp(BazaarlyApp(tokenStorage: tokenStorage));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+/// Root GetX application widget configured with Bazaarly theme, bindings, and routes.
+class BazaarlyApp extends StatelessWidget {
+  const BazaarlyApp({
+    super.key,
+    this.tokenStorage,
+  });
+
+  final TokenStorage? tokenStorage;
 
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Role Based Authentication',
+      title: 'Bazaarly',
       debugShowCheckedModeBanner: false,
-      initialBinding: InitialBinding(),
+      theme: AppTheme.light,
+      initialBinding: InitialBinding(tokenStorage: tokenStorage),
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
+      defaultTransition: Transition.cupertino,
     );
   }
 }
