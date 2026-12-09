@@ -28,4 +28,12 @@ class AppRoutes {
   static const String sellerDeleteConfirm = '/seller/delete-confirm';
   static const String sellerEditName = '/seller/profile/edit-name';
   static const String sellerChangePassword = '/seller/profile/change-password';
+  static const String sellerProductsCreate = '/seller/sellerProductsCreate';
+  static const String sellerProductsEdit = '/seller/sellerProductsEdit';
+  static const String sellerProductsDelete = '/seller/sellerProductsDelete';
+  static const String orders = '/seller/orders';
+  static const String sell = '/seller/orders';
+
+
+
 }

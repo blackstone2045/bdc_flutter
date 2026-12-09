@@ -1,23 +1,24 @@
-import 'package:consumer_trendz/core/config/api_endpoints.dart';
-import 'package:consumer_trendz/core/domain/errors/failure.dart';
-import 'package:consumer_trendz/core/domain/result.dart';
-import 'package:consumer_trendz/core/network/dio_client.dart';
-import 'package:consumer_trendz/features/auth/data/datasources/auth_local_data_source.dart';
-import 'package:consumer_trendz/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:consumer_trendz/features/auth/data/models/auth_session_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/auth_tokens_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/requests/forgot_password_request_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/requests/login_request_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/requests/refresh_token_request_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/requests/register_request_model.dart';
-import 'package:consumer_trendz/features/auth/data/models/user_model.dart';
-import 'package:consumer_trendz/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:consumer_trendz/features/auth/domain/entities/auth_session.dart';
-import 'package:consumer_trendz/features/auth/domain/entities/user_entity.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-
+import 'package:multivendor_ecom/core/config/api_endpoints.dart';
+import 'package:multivendor_ecom/core/domain/errors/failure.dart';
+import 'package:multivendor_ecom/core/domain/result.dart';
+import 'package:multivendor_ecom/core/network/dio_client.dart';
+import 'package:multivendor_ecom/features/auth/data/datasources/auth_local_data_source.dart';
+import 'package:multivendor_ecom/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:multivendor_ecom/features/auth/data/models/auth_session_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/auth_tokens_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/requests/forgot_password_request_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/requests/login_request_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/requests/refresh_token_request_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/requests/register_request_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/requests/reset_password_request_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/user_model.dart';
+import 'package:multivendor_ecom/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/auth_session.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/auth_tokens.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/user_entity.dart';
 
 import 'auth_test_helpers.dart';
 
@@ -86,6 +87,23 @@ void main() {
           'email': 'student@example.com',
           'password': 'Example123',
           'role': 'user',
+        },
+      );
+
+      expect(
+        const RegisterRequestModel(
+          name: 'Store Owner',
+          email: 'owner@example.com',
+          password: 'Example123',
+          role: 'admin',
+          adminKey: 'test-admin-key',
+        ).toJson(),
+        {
+          'name': 'Store Owner',
+          'email': 'owner@example.com',
+          'password': 'Example123',
+          'role': 'admin',
+          'adminKey': 'test-admin-key',
         },
       );
 
@@ -336,6 +354,61 @@ void main() {
       );
       final failure = errResult.failureOrNull as ValidationFailure;
       expect(failure.fieldErrors['email'], 'Email already exists');
+    });
+
+    test('register seller (admin + adminKey) 201 saves admin role and 403 fails',
+        () async {
+      when(
+        () => dioClient.post(
+          ApiEndpoints.authRegister,
+          data: {
+            'name': 'Store Owner',
+            'email': 'owner@example.com',
+            'password': 'Example123',
+            'role': 'admin',
+            'adminKey': 'valid-test-key',
+          },
+        ),
+      ).thenAnswer(
+        (_) async => _okResponse(
+          ApiEndpoints.authRegister,
+          sampleLoginEnvelope(role: 'admin'),
+          statusCode: 201,
+        ),
+      );
+
+      final sellerResult = await repository.register(
+        name: 'Store Owner',
+        email: 'owner@example.com',
+        password: 'Example123',
+        role: UserRole.seller,
+        adminKey: 'valid-test-key',
+      );
+      expect(sellerResult.isSuccess, isTrue);
+      expect(sellerResult.dataOrNull?.user.role, UserRole.seller);
+      expect(tokenStorage.cachedUserRole, 'admin');
+
+      when(
+        () => dioClient.post(
+          ApiEndpoints.authRegister,
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(
+        _badResponse(
+          ApiEndpoints.authRegister,
+          statusCode: 403,
+          message: 'Invalid admin registration key',
+        ),
+      );
+
+      final forbiddenResult = await repository.register(
+        name: 'Store Owner',
+        email: 'owner@example.com',
+        password: 'Example123',
+        role: UserRole.seller,
+        adminKey: 'wrong-key',
+      );
+      expect(forbiddenResult.failureOrNull, isA<ForbiddenFailure>());
     });
 
     test('forgotPassword 200 OK & resetPassword 400 failure', () async {

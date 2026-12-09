@@ -11,7 +11,7 @@ class RoleResolver {
       case UserRole.buyer:
         return AppRoutes.buyerHome;
       case UserRole.seller:
-        return AppRoutes.sellerDashboard;
+        return AppRoutes.buyerHome;
       case UserRole.unknown:
         return null;
     }

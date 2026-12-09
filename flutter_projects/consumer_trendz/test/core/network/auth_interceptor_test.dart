@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:consumer_trendz/core/config/app_config.dart';
-import 'package:consumer_trendz/core/network/dio_client.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:multivendor_ecom/core/config/api_endpoints.dart';
+import 'package:multivendor_ecom/core/config/app_config.dart';
+import 'package:multivendor_ecom/core/network/dio_client.dart';
 
 import '../../features/auth/auth_test_helpers.dart';
 
@@ -17,9 +17,7 @@ class _StubHttpClientAdapter implements HttpClientAdapter {
   final _AdapterHandler _handler;
 
   @override
-  void close({bool force = false}) {
-
-  }
+  void close({bool force = false}) {}
 
   @override
   Future<ResponseBody> fetch(

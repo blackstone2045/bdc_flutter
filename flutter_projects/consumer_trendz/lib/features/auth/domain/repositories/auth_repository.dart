@@ -14,6 +14,8 @@ abstract class AuthRepository {
     required String name,
     required String email,
     required String password,
+    UserRole role = UserRole.buyer,
+    String? adminKey,
   });
 
   Future<Result<void>> forgotPassword({
@@ -30,6 +32,13 @@ abstract class AuthRepository {
   });
 
   Future<Result<UserEntity>> getCurrentUser();
+
+  Future<Result<UserEntity>> updateProfileName({required String name});
+
+  Future<Result<AuthTokens>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 
   Future<Result<void>> logout();
 

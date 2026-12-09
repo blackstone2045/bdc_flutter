@@ -1,4 +1,3 @@
-import 'package:consumer_trendz/features/buyer/home/presentation/screens/product_details.dart';
 import 'package:get/get.dart';
 
 import '../core/widgets/foundation_screens.dart';
@@ -76,13 +75,11 @@ class AppPages {
       page: () => const FoundationRoutePlaceholder(title: 'Sort listings'),
       middlewares: _buyerGuards,
     ),
-
     GetPage<void>(
       name: AppRoutes.buyerProductDetail,
-      page: () => const ProductDetails(),
+      page: () => const FoundationRoutePlaceholder(title: 'Product detail'),
       middlewares: _buyerGuards,
     ),
-
     GetPage<void>(
       name: AppRoutes.buyerCheckout,
       page: () => const FoundationRoutePlaceholder(title: 'Checkout'),
@@ -144,6 +141,18 @@ class AppPages {
     GetPage<void>(
       name: AppRoutes.sellerChangePassword,
       page: () => const FoundationRoutePlaceholder(title: 'Change password'),
+      middlewares: _sellerGuards,
+    ),
+
+    // Seller Products
+    GetPage<void>(
+      name: AppRoutes.orders,
+      page: () => const FoundationRoutePlaceholder(title: 'Orders'),
+      middlewares: _sellerGuards,
+    ),
+    GetPage<void>(
+      name: AppRoutes.sell,
+      page: () => const FoundationRoutePlaceholder(title: 'sell'),
       middlewares: _sellerGuards,
     ),
   ];
